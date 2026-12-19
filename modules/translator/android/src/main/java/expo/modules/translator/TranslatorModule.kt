@@ -1,8 +1,12 @@
 package expo.modules.translator
 
+import android.content.Context
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import com.google.mlkit.common.model.DownloadConditions
-import com.google.mlkit.nl.languageid.LanguageIdentification
+import com.google.mlkit.common.model.RemoteModelManager
 import com.google.mlkit.nl.translate.TranslateLanguage
+import com.google.mlkit.nl.translate.TranslateRemoteModel
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.Translator
 import com.google.mlkit.nl.translate.TranslatorOptions
@@ -17,35 +21,55 @@ private class UnsupportedLanguageException(language: String) :
 private class TranslationFailedException(cause: Throwable) :
   CodedException("ERR_TRANSLATION_FAILED", cause.message ?: "Translation failed", cause)
 
+// 26 is TYPE_BLE_HEADSET, which has a name only from Android 12.
+private val HEADPHONES = setOf(
+  AudioDeviceInfo.TYPE_WIRED_HEADSET,
+  AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+  AudioDeviceInfo.TYPE_USB_HEADSET,
+  AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+  26,
+)
+
 class TranslatorModule : Module() {
   // Loading a model is the slow part, so translators stay open while the app runs.
   private val translators = HashMap<String, Translator>()
-  private val identifier = lazy { LanguageIdentification.getClient() }
 
   override fun definition() = ModuleDefinition {
     Name("Translator")
 
-    AsyncFunction("prepare") { source: String, target: String, promise: Promise ->
-      translatorFor(source, target)
-        .downloadModelIfNeeded(DownloadConditions.Builder().build())
+    AsyncFunction("downloadedModels") { promise: Promise ->
+      RemoteModelManager.getInstance()
+        .getDownloadedModels(TranslateRemoteModel::class.java)
+        .addOnSuccessListener { models -> promise.resolve(models.map { it.language }) }
+        .addOnFailureListener { promise.reject(TranslationFailedException(it)) }
+    }
+
+    AsyncFunction("downloadModel") { language: String, wifiOnly: Boolean, promise: Promise ->
+      val conditions = DownloadConditions.Builder().apply { if (wifiOnly) requireWifi() }.build()
+      RemoteModelManager.getInstance()
+        .download(modelFor(language), conditions)
         .addOnSuccessListener { promise.resolve(null) }
         .addOnFailureListener { promise.reject(TranslationFailedException(it)) }
     }
 
+    AsyncFunction("deleteModel") { language: String, promise: Promise ->
+      RemoteModelManager.getInstance()
+        .deleteDownloadedModel(modelFor(language))
+        .addOnSuccessListener { promise.resolve(null) }
+        .addOnFailureListener { promise.reject(TranslationFailedException(it)) }
+    }
+
+    // Never downloads by itself: the user may have allowed downloads on Wi-Fi only.
     AsyncFunction("translate") { text: String, source: String, target: String, promise: Promise ->
-      val translator = translatorFor(source, target)
-      translator
-        .downloadModelIfNeeded(DownloadConditions.Builder().build())
-        .onSuccessTask { translator.translate(text) }
+      translatorFor(source, target)
+        .translate(text)
         .addOnSuccessListener { promise.resolve(it) }
         .addOnFailureListener { promise.reject(TranslationFailedException(it)) }
     }
 
-    AsyncFunction("identify") { text: String, promise: Promise ->
-      identifier.value
-        .identifyLanguage(text)
-        .addOnSuccessListener { promise.resolve(it) }
-        .addOnFailureListener { promise.reject(TranslationFailedException(it)) }
+    Function("headphonesConnected") {
+      val audio = appContext.reactContext?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+      audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.any { it.type in HEADPHONES } ?: false
     }
 
     OnDestroy {
@@ -53,10 +77,12 @@ class TranslatorModule : Module() {
         translators.values.forEach { it.close() }
         translators.clear()
       }
-      if (identifier.isInitialized()) {
-        identifier.value.close()
-      }
     }
+  }
+
+  private fun modelFor(language: String): TranslateRemoteModel {
+    val code = TranslateLanguage.fromLanguageTag(language) ?: throw UnsupportedLanguageException(language)
+    return TranslateRemoteModel.Builder(code).build()
   }
 
   private fun translatorFor(source: String, target: String): Translator {

@@ -1,13 +1,14 @@
 import { requireNativeModule } from 'expo';
 
-/** On-device translation and text language identification, backed by Google ML Kit. */
+/** On-device translation backed by Google ML Kit. Languages are ISO 639-1 codes. */
 type TranslatorModule = {
-  /** Downloads the models for a language pair if they are missing. Needs internet only the first time. */
-  prepare(source: string, target: string): Promise<void>;
-  /** Translates text, downloading missing models first. Languages are ISO 639-1 codes. */
+  downloadedModels(): Promise<string[]>;
+  downloadModel(language: string, wifiOnly: boolean): Promise<void>;
+  deleteModel(language: string): Promise<void>;
+  /** Fails when a model is missing. It never downloads one. */
   translate(text: string, source: string, target: string): Promise<string>;
-  /** Returns the language code of a text, or "und" when it can't tell. */
-  identify(text: string): Promise<string>;
+  /** Whether sound is going to wired or Bluetooth earphones. */
+  headphonesConnected(): boolean;
 };
 
 export default requireNativeModule<TranslatorModule>('Translator');

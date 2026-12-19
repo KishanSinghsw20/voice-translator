@@ -1,37 +1,32 @@
-# Architecture notes: v1 audit for v2
+# Architecture notes
 
-v2 only listens: it translates what other people say into the user's language. The user's own
-speech is never translated, and there is no reply or conversation feature.
+v2 only listens: it translates what other people say into the user's language. The user's own speech
+is never translated, and there is no reply or conversation feature.
 
-## What exists in v1
+## Status against the v2 spec
 
-| Part | Where | Status | In v2 |
-| --- | --- | --- | --- |
-| Speech to text | `src/useVoiceTranslator.ts`, using `expo-speech-recognition` | Hindi and English; continuous listening in live mode and in manual mode on Android | Move to a `SpeechSource` adapter with any Indian locale and automatic restart |
-| Language detection, live | `useVoiceTranslator.ts`, Android 14+ with voice packs | Written; not verified on a phone during this audit | Reuse for the "Auto" chip |
-| Language detection, replay | `useVoiceTranslator.ts`, `pickPass` in `src/languages.ts` | Records speech to `last-turn.wav` | **Remove**: v2 may not write audio to disk |
-| Translation, phones | `modules/translator` (Kotlin and Swift, ML Kit) | `prepare`, `translate`, `identify` for any ML Kit language | Reuse; add list, delete and Wi-Fi-only download |
-| Translation, web | `modules/translator/index.web.ts` | Browser Translator API | Reuse behind the same interface |
-| Text to speech | `App.tsx`, using `expo-speech` | Plays on tap | Reuse in a `SpeechOutput` queue that speaks automatically |
-| Live preview queue | `showLive` in `useVoiceTranslator.ts` | One call at a time, drops stale text | Reuse; add the 700 ms limit |
-| Script check | `sourceLanguage` in `src/languages.ts` | Tested | Reuse |
-| Two-way direction | `targetFor` in `src/languages.ts`, `App.tsx` | Tested | **Remove** |
-| Language list | `LANGUAGES` in `src/languages.ts` | Includes non-Indian languages | Replace with the India-only registry |
-| Settings | AsyncStorage key `settings` | Target and spoken language | Replace with `vt:profile` and `vt:settings` |
-| Screen | `App.tsx` | One screen, English text inline | Replace with Expo Router screens and i18n; keep the card, mic button, colours and notices |
+| Phase | Status |
+| --- | --- |
+| 0 Setup | Done, except installing a development build on real phones |
+| 1 Profile and onboarding | Built; tested in Chrome, not on a phone |
+| 2 Listening with the app open | Built; tested in Chrome with a simulated microphone, not on a phone. Earphone routing (spike B1) is untested |
+| 3 Screen off | Not started, apart from Pocket mode and keeping the screen on |
+| 4 Settings, polish, release | Settings, privacy and reset are built; the rest is not started |
 
-## Differences from the v2 spec
+Kannada recognition was confirmed by the owner in a desktop browser on 19 December 2026.
 
-- Routes go in `src/app/`, as `AGENTS.md` requires, not `app/`.
-- The speech library's iOS default allows the Bluetooth headset microphone. v2 must pass its own
-  `iosCategory` so that the phone's microphone is used.
+## Differences from the spec
 
-## Kannada test
-
-`src/spikes/KannadaTest.tsx`, opened from "Kannada test" on the main screen, checks whether a phone
-can hear Kannada and shows the Hindi translation. It is run before the rest of v2 because the app
-depends on it. Results: none yet.
-
-## Checks
-
-`npm run ci` runs lint, typecheck and tests.
+- Routes are in `src/app/`, as `AGENTS.md` requires. Onboarding and editing use one dynamic route each.
+- Storage uses AsyncStorage, which v1 already had, instead of MMKV. Only `vt:profile` and
+  `vt:settings` are written.
+- Silence (`no-speech`) doesn't count towards the five failures that end listening. Otherwise the app
+  would stop by itself after a quiet minute.
+- Roman Hindi is chosen as the output language only. The spec also had a separate `hindiScript`
+  setting for the same thing.
+- The interface is in English only, as the owner decided. The spec had Hinglish as the default.
+- ML Kit reports no download percentage on phones, so only "Downloading" is shown there.
+- The second language check with ML Kit Language ID was optional and was left out.
+- Browsers don't say whether earphones are connected, so there the microphone always closes while
+  speaking unless the setting is turned off.
+- iPhones give a final result only after a stop, so a pause of 1.5 seconds ends a sentence.

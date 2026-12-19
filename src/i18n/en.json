@@ -1,0 +1,157 @@
+{
+  "app": {
+    "name": "Voice Translator"
+  },
+  "common": {
+    "next": "Next",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "openSettings": "Open phone settings",
+    "loading": "Checking your phone…"
+  },
+  "tabs": {
+    "listen": "Listen",
+    "settings": "Settings"
+  },
+  "welcome": {
+    "title": "Your new city's language, in yours",
+    "points": {
+      "1": "Listens live",
+      "2": "Shows it and says it aloud",
+      "3": "Saves nothing you hear"
+    },
+    "cta": "Get started"
+  },
+  "name": {
+    "title": "What is your name?",
+    "label": "Your name"
+  },
+  "known": {
+    "title": "Which languages do you know?",
+    "hint": "Choose all of them.",
+    "search": "Search languages",
+    "hinglish": "Roman Hindi",
+    "badge": {
+      "refOnly": "Can't be translated yet"
+    }
+  },
+  "default": {
+    "title": "Which language do you want translations in?",
+    "hint": "You will see and hear what people say in this language.",
+    "none": "None of the languages you chose can be translated yet. Choose Hindi or English.",
+    "noVoice": "This phone has no voice for it, so you will only see text",
+    "beta": "Beta"
+  },
+  "around": {
+    "title": "Which languages do people around you speak?",
+    "hint": "Choose up to {{max}}. Listening starts with the first one.",
+    "state": "Which state are you in? (optional)",
+    "noState": "Choose a state",
+    "first": "First",
+    "none": "No language can be translated here. Use the latest Chrome or Edge on a computer, or the phone app."
+  },
+  "perm": {
+    "title": "Permission to listen",
+    "mic": "The microphone is needed to hear the other person",
+    "web": "Your browser will ask for the microphone the first time you start listening.",
+    "allow": "Allow",
+    "allowed": "The microphone is allowed",
+    "denied": "Permission was denied. Turn on the microphone in your phone's settings.",
+    "tell": "Let the other person know you are using a translator."
+  },
+  "packs": {
+    "title": "Download language packs",
+    "hint": "Download once, then translation happens on your phone.",
+    "wifiOnly": "Download on Wi-Fi only",
+    "download": "Download",
+    "downloading": "Downloading…",
+    "progress": "Downloading, {{percent}}%",
+    "ready": "Ready",
+    "missing": "Not downloaded",
+    "failed": "The download failed. Check your internet and try again.",
+    "retry": "Try again",
+    "unsupported": "This language can't be translated here",
+    "unused": "Packs you no longer need",
+    "delete": "Delete",
+    "speech": "To listen without internet",
+    "speechAsked": "Your phone has been asked to download it",
+    "finish": "Done, let's go",
+    "later": "Later"
+  },
+  "listen": {
+    "start": "Start listening",
+    "stop": "Stop",
+    "greeting": "Hello, {{name}}",
+    "subtitle": "Hears {{source}}, tells you in {{target}}",
+    "subtitleAuto": "Detects the language, tells you in {{target}}",
+    "auto": "Auto",
+    "emptyTitle": "Tap the button and keep the phone close",
+    "emptyBody": "When the other person speaks, you see and hear it in {{target}}.",
+    "hearing": "Listening…",
+    "speakingNow": "Speaking…",
+    "yourLanguage": "You know this language",
+    "play": "Play",
+    "copy": "Copy",
+    "copied": "Copied",
+    "retry": "Try again",
+    "failed": "Couldn't translate this",
+    "voiceOn": "Voice on",
+    "voiceOff": "Voice off",
+    "pocket": "Pocket",
+    "pocketExit": "Tap twice to exit",
+    "cleared": "Everything was cleared",
+    "undo": "Undo"
+  },
+  "err": {
+    "mic": "The microphone permission is needed",
+    "micWeb": "The microphone permission is needed. Allow it from the icon next to the address.",
+    "noPack": "Download the pack",
+    "packNeeded": "The {{language}} pack still has to be downloaded",
+    "offline": "No internet. Trying again…",
+    "langUnsupported": "This phone can't listen in this language",
+    "unavailable": "Speech recognition isn't available here",
+    "failed": "The microphone keeps stopping. Check whether another app is using it, then start again.",
+    "noVoice": "No {{language}} voice was found, so you will only see text. Install a {{language}} voice under text-to-speech in your phone's settings."
+  },
+  "web": {
+    "screenOn": "Keep the screen on while listening."
+  },
+  "settings": {
+    "profile": "About you",
+    "name": "Name",
+    "known": "Languages you know",
+    "target": "Translate into",
+    "around": "Languages around you",
+    "output": "Voice and text",
+    "voice": "Say translations aloud",
+    "rate": "Speaking speed",
+    "rateSlow": "Slow",
+    "rateNormal": "Normal",
+    "rateFast": "Fast",
+    "testVoice": "Try the voice",
+    "size": "Text size",
+    "sizeM": "Medium",
+    "sizeL": "Large",
+    "sizeXl": "Extra large",
+    "behaviour": "Listening",
+    "skipKnown": "Don't translate languages I know",
+    "pauseMic": "Close the microphone while speaking",
+    "pauseMicHint": "Otherwise the app can hear its own voice. With earphones you can turn this off.",
+    "headphones": "Keep the microphone open with earphones",
+    "more": "More",
+    "packs": "Language packs",
+    "privacy": "Privacy",
+    "reset": "Reset the app",
+    "resetAsk": "Your name and all settings will be removed.",
+    "resetYes": "Yes, remove everything"
+  },
+  "privacy": {
+    "promise": "What you hear is never saved. Only your name and language settings are kept on this phone.",
+    "online": "Without an offline voice pack, or in a browser, Google's or Apple's speech service may process the audio online.",
+    "voice": "In a browser, some of the voices that read translations also work online.",
+    "downloads": "Downloading language packs also uses the internet.",
+    "noServer": "We have no server and no login.",
+    "google": "Translation in the phone app is by Google."
+  }
+}

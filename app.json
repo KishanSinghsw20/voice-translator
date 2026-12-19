@@ -20,8 +20,8 @@
       "bundleIdentifier": "com.voicetranslator.app",
       "supportsTablet": true,
       "infoPlist": {
-        "NSSpeechRecognitionUsageDescription": "Voice Translator turns your speech into text so it can translate it.",
-        "NSMicrophoneUsageDescription": "Voice Translator listens to your speech so it can translate it.",
+        "NSSpeechRecognitionUsageDescription": "Voice Translator turns the speech around you into text so it can translate it.",
+        "NSMicrophoneUsageDescription": "Voice Translator listens to the people around you so it can translate what they say.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -38,11 +38,12 @@
       ]
     },
     "plugins": [
+      "expo-router",
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Voice Translator listens to your speech so it can translate it.",
-          "speechRecognitionPermission": "Voice Translator turns your speech into text so it can translate it.",
+          "microphonePermission": "Voice Translator listens to the people around you so it can translate what they say.",
+          "speechRecognitionPermission": "Voice Translator turns the speech around you into text so it can translate it.",
           "androidSpeechServicePackages": [
             "com.google.android.googlequicksearchbox",
             "com.google.android.as",
@@ -55,6 +56,7 @@
       "eas": {
         "projectId": "2fe5bc68-660b-44ba-9fcb-4997ab50fae6"
       }
-    }
+    },
+    "scheme": "voicetranslator"
   }
 }

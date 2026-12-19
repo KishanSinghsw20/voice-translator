@@ -14,7 +14,6 @@ Pod::Spec.new do |s|
 
   s.dependency 'ExpoModulesCore'
   s.dependency 'GoogleMLKit/Translate', '9.0.0'
-  s.dependency 'GoogleMLKit/LanguageID', '9.0.0'
 
   s.source_files = '**/*.{h,m,swift}'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
