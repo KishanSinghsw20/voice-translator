@@ -1,72 +1,164 @@
+<div align="center">
+
+<img src="assets/icon.png" alt="" width="96" />
+
 # Voice Translator
 
-For people who have moved to a new city in India. The app listens to the people around you, shows
-what they say in your language and says it aloud. It only listens: it never translates what you say.
-React Native (Expo), for Android, iOS and the web. No login, server or API key.
+**Understand the people around you in a new city, in your own language.**
+
+Keep your phone nearby. When someone speaks a language you don't know, you read and hear it in yours.
+
+Android · iOS · Web — no login, no server, nothing you hear is saved
+
+</div>
+
+<p align="center">
+  <img src="docs/listen.png" alt="The Listen screen: two Kannada sentences shown in large Hindi text with the original below each" width="30%" />
+  &nbsp;
+  <img src="docs/around-you.png" alt="Choosing the languages around you: Karnataka suggests Kannada and English" width="30%" />
+  &nbsp;
+  <img src="docs/settings.png" alt="Settings for languages, voice and text size" width="30%" />
+</p>
+
+## Why
+
+You moved to a new city for a job, for college or for family. The work is fine. The small things are
+hard.
+
+The auto driver says something about the fare, and you just nod. The shopkeeper asks you a question,
+and you smile and point. Everyone at the table laughs, and you laugh a second later, without knowing
+why.
+
+You don't need a language course to get through today. You need to know what was just said.
+
+Most translators are built for taking turns: tap, speak, pass the phone. This one only listens. Start
+it once, and it tells you what people are saying. Then you answer in your own words.
 
 ## What it does
 
-- Asks for your name, the languages you know, the language you want, and the ones spoken around you
-- Listens until you stop it, and restarts the phone's recogniser whenever that ends
-- Reads every translation aloud. On the speaker, the microphone is closed meanwhile so that the app
-  doesn't hear itself; with earphones it stays open
-- Doesn't translate languages you already know
-- Saves only your profile and settings. What it hears stays in memory and is cleared when you stop
+- **Listens until you stop it.** No tapping before each sentence.
+- **Shows and speaks every translation.** The latest one is in large text, with the original below.
+- **Doesn't hear itself.** On the speaker, the microphone closes while a translation is read aloud.
+  On a phone with earphones, it stays open.
+- **Skips what you already understand.** Languages you know aren't translated.
+- **Suggests languages from your state.** Choose Karnataka and Kannada is selected.
+- **Works in your pocket.** Pocket mode shows a black screen and keeps listening.
 
-| | Languages |
+## Languages
+
+| Language | Phones | Web |
+| --- | :---: | :---: |
+| Hindi, English, Kannada, Tamil, Telugu, Marathi, Bengali | ✓ | ✓ |
+| Gujarati, Urdu | ✓ | – |
+
+Translations can also be shown in Hinglish, which is Hindi in Roman letters (beta).
+
+Malayalam, Punjabi, Odia, Assamese, Bhojpuri, Maithili and Konkani can be marked as languages you
+know, but can't be translated yet.
+
+What works also depends on the device: its speech recognition has to support the language, and it
+needs a voice to read translations aloud. The app checks this and tells you what is missing.
+
+## Privacy
+
+- What you hear stays in memory and is cleared when you stop.
+- Only your profile and settings are saved, on your device.
+- Translation happens on the device, after a one-time download for each language.
+- Speech recognition belongs to your phone or browser. It **may send audio to Google or Apple**,
+  always in a browser such as Chrome, and on phones unless an offline voice pack is installed.
+
+## Status
+
+This is an early version.
+
+| | |
 | --- | --- |
-| Translated on phones | Hindi, English, Kannada, Tamil, Telugu, Marathi, Bengali, Gujarati, Urdu |
-| Translated on the web | The same, without Gujarati and Urdu |
-| Can be chosen as known only | Malayalam, Punjabi, Odia, Assamese, Bhojpuri, Maithili, Konkani |
+| Web | Works in desktop Chrome |
+| Android and iOS | Built from the same code, not yet tested on real phones |
+| Listening with the screen off | Not built yet. Use Pocket mode |
 
-Hinglish (Hindi in Roman letters) is available as an output language. It is a beta.
+## Get started
 
-Translation runs on the device, with Google ML Kit on phones and the browser's own Translator API on
-the web (recent desktop Chrome or Edge). Speech recognition is the phone's or the browser's, and may
-use the internet.
-
-Listening with the screen off isn't built yet. "Pocket" shows a black screen that keeps listening.
-
-## Run it
-
-The app contains native code, so it does not work in Expo Go.
+You need [Node.js](https://nodejs.org) 22.13 or newer.
 
 ```sh
+git clone https://github.com/KishanSinghsw20/voice-translator.git
+cd voice-translator
 npm install
-npm run android    # needs the Android SDK, JDK 17 or newer and a connected phone or emulator
-npm run ios        # needs a Mac with Xcode
-npm run web        # opens in the browser
+npm run web
 ```
 
-On Windows, an Android build fails when the project's path is long. Build from a short one, such as
-`D:\vt`.
+Open the page in a recent desktop version of Chrome or Edge, the browsers with a built-in
+translator.
 
-`npm run build:web` writes a static site to `dist/`. Host it over HTTPS, which the microphone and
-translator require, and serve `index.html` for every path.
+### On a phone
 
-To build for iPhone without a Mac, use Expo's cloud build. It needs an Expo account and a paid
-Apple Developer account:
+The app contains native code, so it doesn't run in Expo Go.
 
-```sh
-npx eas-cli@latest build --platform ios --profile preview
+| | Command | You need |
+| --- | --- | --- |
+| Android | `npm run android` | Android SDK, JDK 17 or newer, and a phone or emulator |
+| iOS | `npm run ios` | A Mac with Xcode, and a real iPhone |
+| iOS without a Mac | `npx eas-cli@latest build --platform ios --profile preview` | An Expo account and a paid Apple Developer account |
+
+<details>
+<summary>Good to know</summary>
+
+- **Windows:** Android builds fail when the project's path is long. Keep the project in a short one,
+  such as `D:\vt`.
+- **iOS simulator:** ML Kit doesn't support it on Apple silicon.
+- **Hosting the web version:** `npm run build:web` writes a static site to `dist/`. Serve it over
+  HTTPS, which the microphone requires, and return `index.html` for every path.
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Microphone] --> B[Speech recognition]
+    B --> C{Do you know<br/>this language?}
+    C -- Yes --> D[Show the original]
+    C -- No --> E[Translate on the device]
+    E --> F[Show the translation]
+    E --> G[Say it aloud]
+    G -. closes the microphone<br/>while speaking .-> A
 ```
 
-ML Kit does not support the arm64 iOS simulator, so test on a real iPhone.
+| Part | Built with |
+| --- | --- |
+| App | React Native, Expo SDK 58, Expo Router, TypeScript |
+| Speech recognition | `expo-speech-recognition`, using the phone's or browser's own service |
+| Translation | Google ML Kit on phones, the built-in Translator API in browsers |
+| Voice | `expo-speech` |
+| State and storage | Zustand, Zod, AsyncStorage |
 
-## Check changes
+### Where things are
+
+```
+src/
+  app/                  Screens
+  components/           Shared interface parts
+  features/
+    session/            From hearing to translating to speaking
+    speech/             Keeps the recogniser running
+    translate/          Translation for phones and web, and Hinglish
+    tts/                Reading aloud
+    languages/          The languages, and what this device can do with each
+    profile/            Profile and settings
+    captions/           What is on the screen, in memory only
+  i18n/en.json          Every text in the interface
+modules/translator/     Native ML Kit module in Kotlin and Swift
+```
+
+`android/` and `ios/` are generated by `npx expo prebuild`. Don't edit them by hand.
+
+### Check your changes
 
 ```sh
 npm run ci    # lint, typecheck and tests
 ```
 
-## Where things are
+## License
 
-- `src/app`: screens (Expo Router)
-- `src/features/session/listenSession.ts`: from hearing to translating to speaking
-- `src/features/speech`: keeps the recogniser running
-- `src/features/translate`: translation on phones and on the web, and Roman Hindi
-- `src/features/languages`: the languages, and what this device can do with each
-- `src/i18n/en.json`: every text in the interface. The interface is in English only
-- `modules/translator`: native ML Kit module (Kotlin and Swift)
-
-`android/` and `ios/` are generated by `npx expo prebuild` and are not committed.
+[MIT](LICENSE)

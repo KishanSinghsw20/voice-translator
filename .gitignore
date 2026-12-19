@@ -42,3 +42,6 @@ yarn-error.*
 
 # native module build output
 modules/*/android/build/
+
+# local notes
+/ARCHITECTURE_NOTES.md
