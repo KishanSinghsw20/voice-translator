@@ -45,8 +45,7 @@ ML Kit does not support the arm64 iOS simulator, so test on a real iPhone.
 ## Check changes
 
 ```sh
-npm test
-npm run typecheck
+npm run ci    # lint, typecheck and tests
 ```
 
 ## Where things are

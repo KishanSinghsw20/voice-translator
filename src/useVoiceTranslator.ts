@@ -6,7 +6,7 @@ import {
   type ExpoSpeechRecognitionErrorCode,
   type ExpoSpeechRecognitionOptions,
 } from 'expo-speech-recognition';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Platform } from 'react-native';
 
 import TranslatorModule from '../modules/translator';
@@ -115,7 +115,7 @@ export function useVoiceTranslator() {
   const [packs, setPacks] = useState<'unavailable' | 'missing' | 'downloading' | 'installed'>(
     'unavailable',
   );
-  const volume = useRef(new Animated.Value(0)).current;
+  const [volume] = useState(() => new Animated.Value(0));
 
   const session = useRef<Session | null>(null);
   /** Changes when a start is cancelled, so one still waiting (e.g. for permission) gives up. */
@@ -127,10 +127,15 @@ export function useVoiceTranslator() {
   const liveFailed = useRef(false);
   const lastLanguage = useRef<Target>('hi');
   const targetRef = useRef(target);
-  targetRef.current = target;
+  useLayoutEffect(() => {
+    targetRef.current = target;
+  }, [target]);
   const nextId = useRef(1);
   const watchdog = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const preview = useRef({ running: false, pending: null as { text: string; source: string } | null });
+  const preview = useRef({
+    running: false,
+    pending: null as { text: string; source: string } | null,
+  });
 
   // ---- Setup -------------------------------------------------------------------------------
 
@@ -182,6 +187,8 @@ export function useVoiceTranslator() {
         if (['auto', 'hi', 'en'].includes(settings.spoken)) setSpoken(settings.spoken);
       })
       .catch(() => {});
+    // Models start out as 'preparing', so this first call doesn't cause an extra render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     prepareModels();
     refreshDetection();
     return () => {
@@ -272,7 +279,9 @@ export function useVoiceTranslator() {
       try {
         const translation = await TranslatorModule.translate(next.text, next.source, to);
         setLive((current) =>
-          current && current.target === to && session.current ? { ...current, translation } : current,
+          current && current.target === to && session.current
+            ? { ...current, translation }
+            : current,
         );
       } catch {
         // The finished sentence is translated again and reports any failure.
@@ -478,7 +487,8 @@ export function useVoiceTranslator() {
     // The first hearing still counts when the second one fails.
     if (current.firstPass || code === 'aborted') return;
     if (code === 'no-speech' || code === 'speech-timeout') {
-      if (current.mode !== 'replay') setError("I didn't hear anything. Tap the microphone and speak.");
+      if (current.mode !== 'replay')
+        setError("I didn't hear anything. Tap the microphone and speak.");
       return;
     }
     if (current.mode === 'live' && !TEMPORARY_ERRORS.includes(code)) {

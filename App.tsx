@@ -18,6 +18,7 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { languageName, LOCALE, type SpokenSetting, type Target } from './src/languages';
+import { KannadaTest } from './src/spikes/KannadaTest';
 import { useVoiceTranslator, type Status, type Turn } from './src/useVoiceTranslator';
 
 const light = {
@@ -71,14 +72,19 @@ const MIC_LABELS: Record<Status, string> = {
 };
 
 export default function App() {
+  const [testing, setTesting] = useState(false);
   return (
     <SafeAreaProvider>
-      <Translator />
+      {testing ? (
+        <KannadaTest onClose={() => setTesting(false)} />
+      ) : (
+        <Translator onTest={() => setTesting(true)} />
+      )}
     </SafeAreaProvider>
   );
 }
 
-function Translator() {
+function Translator({ onTest }: { onTest: () => void }) {
   const colors = useColorScheme() === 'dark' ? dark : light;
   const app = useVoiceTranslator();
   const scroll = useRef<ScrollViewInstance>(null);
@@ -125,6 +131,8 @@ function Translator() {
           disabled={!idle}
           large
         />
+        {/* Spike for v2. Goes away with the v1 screen. */}
+        <TextButton colors={colors} label="Kannada test" onPress={onTest} disabled={!idle} />
       </View>
 
       <ScrollView
