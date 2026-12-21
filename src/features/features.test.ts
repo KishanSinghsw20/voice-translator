@@ -21,8 +21,10 @@ const all = LANGUAGES.map(({ code }) => code);
 
 describe('languages', () => {
   test('every translatable language can also be listened to', () => {
-    for (const { mlkitCode, locale } of LANGUAGES) expect(!!mlkitCode).toBe(!!locale);
+    for (const { mlkitCode, locale } of LANGUAGES) if (mlkitCode) expect(locale).toBeDefined();
     expect(LANGUAGES.filter(({ mlkitCode }) => mlkitCode)).toHaveLength(9);
+    // Malayalam, Punjabi, Odia and Assamese are translated online.
+    expect(LANGUAGES.filter(({ locale }) => locale)).toHaveLength(13);
   });
 
   test('a state suggests its language, then English', () => {

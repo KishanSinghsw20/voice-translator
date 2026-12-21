@@ -36,7 +36,9 @@ export default function Edit() {
     return (
       <Screen footer={back}>
         <Heading title={t('settings.privacy')} />
-        {(['promise', 'noServer', 'online', 'voice', 'downloads', 'google'] as const).map((key) => (
+        {(
+          ['promise', 'noServer', 'googleOnline', 'online', 'voice', 'downloads', 'google'] as const
+        ).map((key) => (
           <Text key={key} style={[ui.body, { color: colors.text }]}>
             {t(`privacy.${key}`)}
           </Text>

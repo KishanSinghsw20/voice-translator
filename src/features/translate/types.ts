@@ -17,4 +17,8 @@ export interface Translator {
   /** Languages that can be deleted to free space. Empty where the platform manages this itself. */
   downloaded(): Promise<LangCode[]>;
   remove(language: LangCode): Promise<void>;
+  /** Loads what translating needs ahead of time, so the first sentence isn't slow. */
+  prepare?(from: LangCode, to: LangCode): Promise<void>;
+  /** Whether this pair is translated over the internet, as far as is known yet. */
+  usesNetwork?(from: LangCode, to: LangCode): boolean;
 }

@@ -6,7 +6,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { MicPermission } from '@/components/MicPermission';
 import { AroundPicker, KnownPicker, TargetPicker, TextField } from '@/components/pickers';
 import { Button, Heading, Screen, useColors } from '@/components/ui';
-import { spokenForm } from '@/features/languages/registry';
+import { deviceLanguage } from '@/features/languages/device';
+import { knowsLanguage, spokenForm, type KnownLanguage } from '@/features/languages/registry';
 import { useDraft } from '@/features/profile/draft';
 import { useProfile } from '@/features/profile/profileStore';
 import { MAX_AROUND, nameSchema } from '@/features/profile/schema';
@@ -72,12 +73,7 @@ export default function Onboarding() {
         <KnownPicker
           value={draft.knownLanguages}
           onChange={(knownLanguages) =>
-            // Hindi is preselected for those who know it; the next screen can change it.
-            draft.edit({
-              knownLanguages,
-              defaultTarget:
-                knownLanguages.includes('hi') || knownLanguages.includes('hinglish') ? 'hi' : null,
-            })
+            draft.edit({ knownLanguages, defaultTarget: preferredTarget(knownLanguages) })
           }
         />
       </>
@@ -138,6 +134,18 @@ export default function Onboarding() {
       {screens[step as Step]()}
     </Screen>
   );
+}
+
+/**
+ * What to preselect for "translate into": the choice so far if it is still known, else the phone's
+ * language, else Hindi. The next screen can change it.
+ */
+function preferredTarget(known: KnownLanguage[]): KnownLanguage | null {
+  const current = useDraft.getState().defaultTarget;
+  if (current && known.includes(current)) return current;
+  const phone = deviceLanguage();
+  if (phone && knowsLanguage(known, phone)) return phone;
+  return known.includes('hi') || known.includes('hinglish') ? 'hi' : null;
 }
 
 function Welcome() {

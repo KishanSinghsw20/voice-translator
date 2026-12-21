@@ -1,5 +1,6 @@
 import { languageInfo, type LangCode } from '@/features/languages/registry';
 
+import { withOnline } from './online';
 import { MissingPackError, type PackState, type Translator } from './types';
 
 /** The browser's built-in on-device translator. Desktop Chrome and Edge have it. */
@@ -49,7 +50,7 @@ async function packState(from: LangCode, to: LangCode): Promise<PackState> {
   return state === 'available' ? 'ready' : 'downloadable';
 }
 
-export const translator: Translator = {
+const local: Translator = {
   packState,
   async download(from, to, { onProgress }) {
     const pair = pairOf(from, to);
@@ -67,4 +68,12 @@ export const translator: Translator = {
   },
   downloaded: async () => [],
   remove: async () => {},
+  async prepare(from, to) {
+    const pair = pairOf(from, to);
+    // Opening the translator loads its model, which otherwise slows down the first sentence.
+    if (pair && api() && (await packState(from, to)) === 'ready') await create(pair);
+  },
 };
+
+/** Mobile browsers have no translator of their own, so there everything goes online. */
+export const translator = withOnline(local);

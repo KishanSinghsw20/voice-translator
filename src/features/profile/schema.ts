@@ -30,6 +30,8 @@ export const settingsSchema = z.object({
   keepMicOnWithHeadphones: z.boolean().default(true),
   captionSize: z.enum(['m', 'l', 'xl']).default('l'),
   wifiOnlyDownloads: z.boolean().default(true),
+  /** The guided tour of the Listen screen has been seen or skipped. */
+  tourSeen: z.boolean().default(false),
 });
 
 export type UserProfile = z.infer<typeof profileSchema>;

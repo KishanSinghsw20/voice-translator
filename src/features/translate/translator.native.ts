@@ -2,6 +2,7 @@ import TranslatorModule from '@modules/translator';
 
 import { LANG_CODES, languageInfo, type LangCode } from '@/features/languages/registry';
 
+import { withOnline } from './online';
 import { MissingPackError, type Translator } from './types';
 
 /** ML Kit translates through English, which is built in. Other languages need a model each. */
@@ -10,7 +11,7 @@ async function missing(from: LangCode, to: LangCode): Promise<LangCode[]> {
   return [from, to].filter((code) => code !== 'en' && !have.includes(code));
 }
 
-export const translator: Translator = {
+const local: Translator = {
   async packState(from, to) {
     if (!languageInfo(from).mlkitCode || !languageInfo(to).mlkitCode) return 'unsupported';
     return (await missing(from, to)).length ? 'downloadable' : 'ready';
@@ -32,4 +33,11 @@ export const translator: Translator = {
     return LANG_CODES.filter((code) => code !== 'en' && have.includes(code));
   },
   remove: (language) => TranslatorModule.deleteModel(language),
+  async prepare(from, to) {
+    // The first translation loads the models, which takes a moment. Do it before anyone speaks.
+    if (!(await missing(from, to)).length) await TranslatorModule.translate('hello', from, to);
+  },
 };
+
+/** Languages ML Kit doesn't have are translated online. */
+export const translator = withOnline(local);

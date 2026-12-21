@@ -49,7 +49,11 @@ export type Listening = {
   auto: boolean;
 };
 
-const PARTIAL_EVERY_MS = 700;
+const PARTIAL_EVERY_MS = 300;
+/** Online, fewer requests keep the free service from blocking us. */
+const ONLINE_PARTIAL_EVERY_MS = 1200;
+/** A pause this long hands what was said so far on, without waiting for the sentence to end. */
+const COMMIT_AFTER_MS = 800;
 const MIN_CONFIDENCE = 0.3;
 const MIN_DETECTION_CONFIDENCE = 0.6;
 const RESUME_DELAY_MS = 300;
@@ -85,12 +89,55 @@ function languageOf(text: string, { language, auto }: Listening): LangCode {
   return resolveLanguage(text, detected, language, allowed);
 }
 
+// ---- Phrases --------------------------------------------------------------------------------
+
+/**
+ * Recognisers end a sentence only after a long silence. To translate and speak sooner, a short
+ * pause already hands on what was said; later results of the same sentence then only bring the
+ * words after it. Recognisers mostly correct the last few words, so counting words is enough.
+ */
+let committedWords = 0;
+let commitTimer: ReturnType<typeof setTimeout> | undefined;
+
+const wordsOf = (text: string) => text.trim().split(/\s+/).filter(Boolean);
+const uncommitted = (text: string) => wordsOf(text).slice(committedWords).join(' ');
+
+function resetPhrases() {
+  clearTimeout(commitTimer);
+  committedWords = 0;
+}
+
+function onPartial(text: string, from: Listening) {
+  const rest = uncommitted(text);
+  if (!rest) return;
+  preview(rest);
+  clearTimeout(commitTimer);
+  commitTimer = setTimeout(() => {
+    if (listening !== from) return;
+    committedWords = wordsOf(text).length;
+    handleFinal(rest, null, from);
+  }, COMMIT_AFTER_MS);
+}
+
+function onFinal(text: string, confidence: number | null, from: Listening) {
+  const rest = uncommitted(text);
+  resetPhrases();
+  if (rest) handleFinal(rest, confidence, from);
+  else endPreview();
+}
+
+/** Loads the translator now, so the first sentence isn't the slow one. */
+function prepare(from: Listening) {
+  const source = from.language;
+  if (isNeeded(source)) translator.prepare?.(source, output().code).catch(() => {});
+}
+
 // ---- Live preview ----------------------------------------------------------------------------
 
 let pendingPartial: string | null = null;
 let previewing = false;
 
-/** Translates unfinished speech at most every 700 ms, always using the newest text. */
+/** Translates unfinished speech at most every 300 ms (1.2 s online), always the newest text. */
 async function preview(text: string) {
   captions().setLive({ original: text, translated: captions().live?.translated ?? '' });
   pendingPartial = text;
@@ -102,7 +149,10 @@ async function preview(text: string) {
     pendingPartial = null;
     const source = languageOf(next, listening);
     if (!isNeeded(source)) continue;
-    const pause = new Promise((resolve) => setTimeout(resolve, PARTIAL_EVERY_MS));
+    const every = translator.usesNetwork?.(source, output().code)
+      ? ONLINE_PARTIAL_EVERY_MS
+      : PARTIAL_EVERY_MS;
+    const pause = new Promise((resolve) => setTimeout(resolve, every));
     // The finished sentence is translated again and reports any failure.
     const translated = await translator.translate(next, source, output().code).catch(() => null);
     const live = captions().live;
@@ -213,11 +263,11 @@ function getSource(): SpeechSource {
   speechSource ??= new SpeechSource({
     onPartial: (text) => {
       set({ problem: null });
-      if (listening) preview(text);
+      if (listening) onPartial(text, listening);
     },
     onFinal: (text, confidence) => {
       set({ problem: null });
-      if (listening) handleFinal(text, confidence, listening);
+      if (listening) onFinal(text, confidence, listening);
     },
     onDetected: (language, confidence) => {
       if (confidence >= MIN_DETECTION_CONFIDENCE) detected = language as LangCode;
@@ -252,7 +302,9 @@ export function startListening(next: Listening) {
   detected = null;
   lastSpoken = [];
   micPaused = false;
+  resetPhrases();
   set({ listening: true, problem: null, voiceMissing: false });
+  prepare(next);
   getSource().start(optionsFor(next));
 }
 
@@ -261,7 +313,9 @@ export function changeListening(next: Listening) {
   if (!listening) return;
   listening = next;
   detected = null;
+  resetPhrases();
   endPreview();
+  prepare(next);
   getSource().change(optionsFor(next));
 }
 
@@ -269,6 +323,7 @@ function end() {
   run++;
   listening = null;
   micPaused = false;
+  resetPhrases();
   endPreview();
   speechOutput.stop();
   set({ listening: false });

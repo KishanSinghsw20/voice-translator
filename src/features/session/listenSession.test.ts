@@ -162,15 +162,33 @@ test('very uncertain results are ignored, missing confidence is not', async () =
   expect(captions().map((item) => item.original)).toEqual(['ಇಲ್ಲ']);
 });
 
-test('unfinished speech is translated at most every 700 ms, newest first', async () => {
+test('unfinished speech is translated at most every 300 ms, newest first', async () => {
   hear('ಒಂದು', false);
   hear('ಒಂದು ಎರಡು', false);
   hear('ಒಂದು ಎರಡು ಮೂರು', false);
-  await wait(600);
+  await wait(250);
   expect(mockTranslate).toHaveBeenCalledTimes(1);
-  await wait(200);
+  await wait(100);
   expect(mockTranslate).toHaveBeenCalledTimes(2);
   expect(mockTranslate).toHaveBeenLastCalledWith('ಒಂದು ಎರಡು ಮೂರು', 'kn', 'hi');
+});
+
+test('a short pause hands on the words so far, and the sentence end brings only the rest', async () => {
+  hear('ಒಂದು ಎರಡು', false);
+  await wait(900);
+  expect(captions()).toMatchObject([{ original: 'ಒಂದು ಎರಡು', translated: 'hi:ಒಂದು ಎರಡು' }]);
+  hear('ಒಂದು ಎರಡು ಮೂರು', false);
+  hear('ಒಂದು ಎರಡು ಮೂರು');
+  await wait(50);
+  expect(captions().map((item) => item.original)).toEqual(['ಒಂದು ಎರಡು', 'ಮೂರು']);
+});
+
+test('a sentence ending right after a pause adds nothing twice', async () => {
+  hear('ಒಂದು ಎರಡು', false);
+  await wait(900);
+  hear('ಒಂದು ಎರಡು');
+  await wait(50);
+  expect(captions().map((item) => item.original)).toEqual(['ಒಂದು ಎರಡು']);
 });
 
 test('silence never ends listening', async () => {

@@ -57,6 +57,9 @@ const full = (code: LangCode) => ({
 
 const mobileOnly = (code: LangCode) => ({ locale: `${code}-IN`, mlkitCode: code });
 
+/** Translated online only. Listening works where the phone's or browser's recogniser has it. */
+const onlineOnly = (code: LangCode) => ({ locale: `${code}-IN` });
+
 export const LANGUAGES: LanguageInfo[] = [
   {
     code: 'hi',
@@ -134,6 +137,7 @@ export const LANGUAGES: LanguageInfo[] = [
     code: 'ml',
     nameEnglish: 'Malayalam',
     nameNative: 'മലയാളം',
+    ...onlineOnly('ml'),
     script: /\p{Script=Malayalam}/u,
     states: ['Kerala', 'Lakshadweep'],
   },
@@ -141,6 +145,7 @@ export const LANGUAGES: LanguageInfo[] = [
     code: 'pa',
     nameEnglish: 'Punjabi',
     nameNative: 'ਪੰਜਾਬੀ',
+    ...onlineOnly('pa'),
     script: /\p{Script=Gurmukhi}/u,
     states: ['Punjab'],
   },
@@ -148,10 +153,18 @@ export const LANGUAGES: LanguageInfo[] = [
     code: 'or',
     nameEnglish: 'Odia',
     nameNative: 'ଓଡ଼ିଆ',
+    ...onlineOnly('or'),
     script: /\p{Script=Oriya}/u,
     states: ['Odisha'],
   },
-  { code: 'as', nameEnglish: 'Assamese', nameNative: 'অসমীয়া', script: BENGALI, states: ['Assam'] },
+  {
+    code: 'as',
+    nameEnglish: 'Assamese',
+    nameNative: 'অসমীয়া',
+    ...onlineOnly('as'),
+    script: BENGALI,
+    states: ['Assam'],
+  },
   { code: 'bho', nameEnglish: 'Bhojpuri', nameNative: 'भोजपुरी', script: DEVANAGARI, states: [] },
   { code: 'mai', nameEnglish: 'Maithili', nameNative: 'मैथिली', script: DEVANAGARI, states: [] },
   { code: 'kok', nameEnglish: 'Konkani', nameNative: 'कोंकणी', script: DEVANAGARI, states: [] },

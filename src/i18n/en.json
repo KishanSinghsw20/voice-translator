@@ -31,10 +31,7 @@
     "title": "Which languages do you know?",
     "hint": "Choose all of them.",
     "search": "Search languages",
-    "hinglish": "Roman Hindi",
-    "badge": {
-      "refOnly": "Can't be translated yet"
-    }
+    "hinglish": "Roman Hindi"
   },
   "default": {
     "title": "Which language do you want translations in?",
@@ -144,14 +141,49 @@
     "privacy": "Privacy",
     "reset": "Reset the app",
     "resetAsk": "Your name and all settings will be removed.",
-    "resetYes": "Yes, remove everything"
+    "resetYes": "Yes, remove everything",
+    "tour": "Show the tour again"
   },
   "privacy": {
     "promise": "What you hear is never saved. Only your name and language settings are kept on this phone.",
     "online": "Without an offline voice pack, or in a browser, Google's or Apple's speech service may process the audio online.",
     "voice": "In a browser, some of the voices that read translations also work online.",
     "downloads": "Downloading language packs also uses the internet.",
-    "noServer": "We have no server and no login.",
-    "google": "Translation in the phone app is by Google."
+    "noServer": "There is no login, and nothing you hear is stored.",
+    "google": "Translation in the phone app is by Google.",
+    "googleOnline": "Languages your phone or browser can't translate itself are sent to Google Translate over the internet. Nothing is stored by this app."
+  },
+  "tour": {
+    "skip": "Skip",
+    "done": "Got it",
+    "step": "{{current}} of {{total}}",
+    "welcome": {
+      "title": "Welcome, {{name}}",
+      "body": "Here is how Voice Translator works. It takes less than a minute."
+    },
+    "languages": {
+      "title": "Your languages",
+      "body": "People around you speak {{around}}. You will see and hear what they say in {{target}}."
+    },
+    "mic": {
+      "title": "Start listening",
+      "body": "Tap the big round button at the bottom and keep the phone close to the person speaking."
+    },
+    "live": {
+      "title": "Live translation",
+      "body": "Their words appear while they are still speaking. When they pause, that part is said aloud in {{target}}."
+    },
+    "switch": {
+      "title": "Switch the language",
+      "body": "If someone speaks another language, tap it at the top of the screen."
+    },
+    "controls": {
+      "title": "Voice and Pocket",
+      "body": "Voice on or off decides whether translations are read aloud. While listening, Pocket darkens the screen so the phone can go in your pocket."
+    },
+    "settings": {
+      "title": "Settings",
+      "body": "Change your languages, speaking speed and text size in Settings. You can see this tour again there."
+    }
   }
 }

@@ -20,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CaptionItem, TEXT_SIZES } from '@/components/CaptionItem';
 import { PocketMode } from '@/components/PocketMode';
 import { shortName } from '@/components/pickers';
+import { Tour } from '@/components/Tour';
 import { Button, Chip, Notice, styles as ui, useColors } from '@/components/ui';
 import { useCaptions } from '@/features/captions/captionStore';
 import { useCapabilities } from '@/features/languages/capabilities';
@@ -135,6 +136,9 @@ export default function Listen() {
     >
       {listening && Platform.OS === 'web' && <KeepAwake />}
       {listening && pocket && <PocketMode onExit={() => setPocket(false)} />}
+      {profile && !settings.tourSeen && !listening && (
+        <Tour profile={profile} onClose={() => updateSettings({ tourSeen: true })} />
+      )}
       <View style={[ui.column, styles.header]}>
         <View>
           <Text style={[ui.small, { color: colors.muted }]}>

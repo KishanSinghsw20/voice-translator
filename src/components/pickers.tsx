@@ -67,13 +67,10 @@ export function KnownPicker({
   const [search, setSearch] = useState('');
   const { ready, languages } = useCapabilities();
 
-  const options: { code: KnownLanguage; title: string; detail?: string }[] = LANGUAGES.map(
-    ({ code }) => ({
-      code,
-      title: fullName(code),
-      detail: ready && !languages[code]?.canTranslate ? t('known.badge.refOnly') : undefined,
-    }),
-  );
+  // Languages that can't be translated here aren't offered at all.
+  const options: { code: KnownLanguage; title: string; detail?: string }[] = LANGUAGES.filter(
+    ({ code }) => !ready || languages[code]?.canTranslate,
+  ).map(({ code }) => ({ code, title: fullName(code) }));
   options.splice(2, 0, { code: 'hinglish', title: 'Hinglish', detail: t('known.hinglish') });
   const query = search.trim().toLowerCase();
   const found = options.filter(({ title }) => title.toLowerCase().includes(query));

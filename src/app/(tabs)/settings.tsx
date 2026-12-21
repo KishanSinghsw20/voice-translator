@@ -124,6 +124,13 @@ export default function Settings() {
       <Card title={t('settings.more')}>
         <Row title={t('settings.packs')} onPress={() => router.push('/edit/packs')} />
         <Row title={t('settings.privacy')} onPress={() => router.push('/edit/privacy')} />
+        <Row
+          title={t('settings.tour')}
+          onPress={() => {
+            updateSettings({ tourSeen: false });
+            router.navigate('/listen');
+          }}
+        />
       </Card>
 
       {resetting ? (
